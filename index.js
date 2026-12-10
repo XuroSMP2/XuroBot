@@ -10,6 +10,7 @@ const {
   AutoModerationRuleKeywordPresetType, ContextMenuCommandBuilder, ApplicationCommandType, StringSelectMenuBuilder,
 } = require('discord.js');
 const mc = require('minecraft-server-util');
+const xuro = require('./xuro');
 let startDashboard = () => {}, dashboardLoaded = false;
 try { startDashboard = require('./dashboard'); dashboardLoaded = true; } catch (e) {
   console.error(`⚠️ Die Website konnte nicht geladen werden (${e.message}). Der Bot läuft ohne sie weiter. Fehlt "express" in der package.json?`);
@@ -261,6 +262,8 @@ const client = new Client({
 });
 
 const reply = (i, content) => i.reply({ content, flags: EPH });
+const X = { cfg, save, reply };   // Hilfsmittel für xuro.js
+commands.push(...xuro.commands);
 
 async function registerCommands() {
   const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);
@@ -997,6 +1000,8 @@ async function statusEmbed() {
     e.addFields({ name: 'Status', value: '🟢 Online', inline: true }, { name: '👥 Spieler', value: `${res.players.online}/${res.players.max}`, inline: true },
       { name: '📦 Version', value: res.version.name, inline: true }, { name: '🌐 IP', value: `\`${addr}\`` });
     if (names.length) e.addFields({ name: 'Gerade online', value: names.join(', ').slice(0, 1000) });
+    const extra = await xuro.statusFields();
+    if (extra.length) e.addFields(extra);
   } else {
     e.addFields({ name: 'Status', value: '🔴 Offline', inline: true }, { name: '🌐 IP', value: `\`${addr}\`` });
   }
@@ -1590,6 +1595,8 @@ client.on('interactionCreate', async (i) => {
     // Buttons
     if (i.isStringSelectMenu() && i.customId === 'tq_cat') return handleCategorySelect(i, c);
 
+    if (i.isButton() && await xuro.handleButton(i, X)) return;
+
     if (i.isButton()) {
       if (i.customId.startsWith('reset_')) {
         const [action, uid, withRoles] = i.customId.split(':');
@@ -1747,6 +1754,7 @@ client.on('interactionCreate', async (i) => {
 
     if (!i.isChatInputCommand()) return;
     const cmd = i.commandName;
+    if (await xuro.handleCommand(i, X)) return;
 
     if (cmd === 'ping') return reply(i, `🏓 ${client.ws.ping} ms`);
 
@@ -2254,6 +2262,8 @@ client.once('clientReady', async () => {
   setInterval(() => checkTwitch().catch((e) => console.error('Twitch:', e.message)), 60_000);
   setInterval(() => xpVoiceTick().catch((e) => console.error('XP:', e.message)), 60_000);
   setInterval(() => checkEvents().catch((e) => console.error('Events:', e.message)), 30_000);
+  setInterval(() => xuro.endPolls(client, X).catch((e) => console.error('Abstimmungen:', e.message)), 30_000);
+  setInterval(() => xuro.weekly(client, X).catch((e) => console.error('Wochenrückblick:', e.message)), 5 * 60_000);
   setInterval(() => updateStatusPanels().catch((e) => console.error('Status-Panel:', e.message)), 60_000);
   setInterval(() => { const g = backupGuild(); if (g) backupNow(g).catch((e) => console.error('Backup:', e.message)); }, 5 * 60_000);
   setTimeout(() => recordStats().catch(() => {}), 45_000);
