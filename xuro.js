@@ -1,4 +1,4 @@
-// XuroSMP-Erweiterung für den XuroBot: Minecraft-Bestenlisten, Season, Ränge, Mehrfach-Abstimmungen, Wochenrückblick.
+// SquizyySMP-Erweiterung für den SquizyyBot: Minecraft-Bestenlisten, Season, Ränge, Mehrfach-Abstimmungen, Wochenrückblick.
 // Die Spielerdaten kommen von der Website (STATS_URL), die sie vom SMPCore-Plugin bekommt.
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits: P, MessageFlags } = require('discord.js');
 
@@ -51,7 +51,7 @@ const commands = [
     .addStringOption((o) => o.setName('text').setDescription('Eigener Ankündigungstext (Standard: Vorlage)').setMaxLength(1500))
     .addBooleanOption((o) => o.setName('everyone').setDescription('@everyone pingen?'))
     .setDefaultMemberPermissions(P.Administrator),
-  new SlashCommandBuilder().setName('raenge').setDescription('Alle 12 Ränge auf XuroSMP'),
+  new SlashCommandBuilder().setName('raenge').setDescription('Alle 12 Ränge auf SquizyySMP'),
   new SlashCommandBuilder().setName('hilfe').setDescription('Alle Befehle des Bots im Überblick'),
   new SlashCommandBuilder().setName('abstimmung').setDescription('Umfrage mit 2 bis 5 Antworten')
     .addStringOption((o) => o.setName('frage').setDescription('Die Frage').setRequired(true).setMaxLength(200))
@@ -108,7 +108,7 @@ const pollRow = (p, off = false) => new ActionRowBuilder().addComponents(p.opts.
 async function handleCommand(i, { cfg, save, reply }) {
   const c = cfg(i.guild.id), cmd = i.commandName;
   if (cmd === 'hilfe') {
-    return await i.reply({ flags: EPH, embeds: [new EmbedBuilder().setColor(COLOR).setTitle('🤖 XuroBot').setURL(SITE)
+    return await i.reply({ flags: EPH, embeds: [new EmbedBuilder().setColor(COLOR).setTitle('🤖 SquizyyBot').setURL(SITE)
       .setDescription('Alles, was ich kann. Tippe `/` und wähle einen Befehl.').addFields(HELP.map(([name, value]) => ({ name, value })))] }), true;
   }
   if (cmd === 'raenge') return await i.reply({ flags: EPH, embeds: [new EmbedBuilder().setColor(COLOR).setTitle('🏅 Die 12 Ränge').setURL(SITE + '/wiki#raenge').setDescription(RANKS_TEXT)] }), true;
