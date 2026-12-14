@@ -19,11 +19,11 @@ module.exports = function startDashboard(ctx) {
   const WEEK = 7 * 24 * 60 * 60 * 1000;
   const DASH_HTML = fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
   const LOGIN_HTML = `<!doctype html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>xurosmp Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>SquizyySMP Dashboard</title>
 <style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#1a1b1e;color:#e8e9eb}
 .box{text-align:center;padding:32px;background:#25262b;border-radius:16px;max-width:320px}
 a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:10px;background:#5865f2;color:#fff;text-decoration:none;font-weight:600}</style></head>
-<body><div class="box"><h1>⚙️ xurosmp</h1><p>Melde dich mit Discord an, um den Server zu verwalten.</p><a href="/login">Mit Discord anmelden</a></div></body></html>`;
+<body><div class="box"><h1>⚙️ SquizyySMP</h1><p>Melde dich mit Discord an, um den Server zu verwalten.</p><a href="/login">Mit Discord anmelden</a></div></body></html>`;
 
   // ───────────── Signierte Cookies ─────────────
   const sign = (data) => crypto.createHmac('sha256', env.SESSION_SECRET).update(data).digest('base64url');

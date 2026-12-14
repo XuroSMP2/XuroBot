@@ -84,7 +84,7 @@ async function backupNow(guild, force = false) {
   const ch = await ensureBackupChannel(guild);
   await ch.send({
     content: `💾 Backup · <t:${Math.floor(Date.now() / 1000)}:f>`,
-    files: [{ attachment: Buffer.from(json), name: 'xurosmp-config.json' }],
+    files: [{ attachment: Buffer.from(json), name: 'squizyysmp-config.json' }],
   });
   lastBackupHash = hash; lastBackupAt = Date.now();
   const msgs = await ch.messages.fetch({ limit: 50 }).catch(() => null);   // die letzten 5 Backups bleiben
@@ -287,7 +287,7 @@ async function updatePresence() {
   client.user.setPresence({
     status: online ? 'online' : 'dnd',
     activities: [{
-      name: online ? `${res.players.online}/${res.players.max} Spieler auf xurosmp` : 'xurosmp ist offline',
+      name: online ? `${res.players.online}/${res.players.max} Spieler auf SquizyySMP` : 'SquizyySMP ist offline',
       type: ActivityType.Watching,
     }],
   });
@@ -340,7 +340,16 @@ async function log(guild, text, opts = {}) {
 }
 
 // ───────────── AutoMod ─────────────
-const AM = 'xurosmp: ';
+const AM = 'SquizyySMP: ';
+const AM_OLD = 'xurosmp: ';   // alter Präfix: bestehende AutoMod-Regeln werden beim Start umbenannt
+async function migrateAutoMod() {
+  for (const g of client.guilds.cache.values()) {
+    try {
+      for (const r of (await g.autoModerationRules.fetch()).values())
+        if (r.name.startsWith(AM_OLD)) await r.edit({ name: AM + r.name.slice(AM_OLD.length), reason: 'Umbenennung zu SquizyySMP' });
+    } catch (e) { console.error('AutoMod-Umbenennung:', e.message); }
+  }
+}
 
 function amBase(guild) {
   const c = cfg(guild.id);
@@ -360,7 +369,7 @@ async function setupAutoMod(guild) {
     if (existing.some((r) => r.name === AM + name)) return;
     await guild.autoModerationRules.create({
       name: AM + name, eventType: AutoModerationRuleEventType.MessageSend, triggerType, triggerMetadata,
-      actions: [...actions, ...extra], enabled: true, exemptRoles: exempt, reason: 'xurosmp AutoMod',
+      actions: [...actions, ...extra], enabled: true, exemptRoles: exempt, reason: 'SquizyySMP AutoMod',
     });
     made.push(name);
   };
@@ -379,7 +388,7 @@ async function removeAutoMod(guild) {
   const rules = await guild.autoModerationRules.fetch();
   let n = 0;
   for (const r of rules.values()) {
-    if (r.name.startsWith(AM)) { await r.delete('xurosmp AutoMod entfernt').catch(() => {}); n++; }
+    if (r.name.startsWith(AM)) { await r.delete('SquizyySMP AutoMod entfernt').catch(() => {}); n++; }
   }
   return n;
 }
@@ -398,7 +407,7 @@ async function changeWord(guild, word, add) {
       const { actions, exempt } = amBase(guild);
       await guild.autoModerationRules.create({
         name, eventType: AutoModerationRuleEventType.MessageSend, triggerType: AutoModerationRuleTriggerType.Keyword,
-        triggerMetadata: { keywordFilter: next }, actions, enabled: true, exemptRoles: exempt, reason: 'xurosmp AutoMod',
+        triggerMetadata: { keywordFilter: next }, actions, enabled: true, exemptRoles: exempt, reason: 'SquizyySMP AutoMod',
       });
     }
     return `🚫 „${w}“ wird jetzt blockiert.`;
@@ -431,10 +440,10 @@ async function runSetup(guild) {
     const full = `${emoji} ${name}`;
     const found = guild.roles.cache.find((r) => r.name === full) ?? guild.roles.cache.find((r) => r.name === name);
     if (found) {
-      if (found.name !== full) await found.setName(full, 'xurosmp Setup: Emoji ergänzt').catch(() => {});
+      if (found.name !== full) await found.setName(full, 'SquizyySMP Setup: Emoji ergänzt').catch(() => {});
       return found;
     }
-    const r = await guild.roles.create({ name: full, color, permissions, hoist, reason: 'xurosmp Setup' });
+    const r = await guild.roles.create({ name: full, color, permissions, hoist, reason: 'SquizyySMP Setup' });
     c.created.roles.push(r.id); save();
     return r;
   };
@@ -519,7 +528,7 @@ async function runSetup(guild) {
 
   // Nachrichten / Panels
   const rulesMsg = await rules.send({
-    embeds: [new EmbedBuilder().setColor(COLOR).setTitle('📜 xurosmp Regeln').setDescription(RULES)
+    embeds: [new EmbedBuilder().setColor(COLOR).setTitle('📜 SquizyySMP Regeln').setDescription(RULES)
       .setFooter({ text: 'Mit dem Klick akzeptierst du die Regeln und schaltest den Server frei.' })],
     components: [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId('verify').setLabel('Regeln akzeptieren').setEmoji('✅').setStyle(ButtonStyle.Success))],
@@ -571,7 +580,7 @@ async function runSetup(guild) {
 // ───────────── /serverreset ─────────────
 async function runReset(guild, deleteRoles) {
   const c = cfg(guild.id);
-  const kill = (x) => x.delete('xurosmp Reset').then(() => true).catch((e) => { console.error(e.message); return false; });
+  const kill = (x) => x.delete('SquizyySMP Reset').then(() => true).catch((e) => { console.error(e.message); return false; });
   let n = 0, r = 0, f = 0;
   const all = [...guild.channels.cache.values()];
   const cats = all.filter((ch) => ch.type === ChannelType.GuildCategory);
@@ -818,7 +827,7 @@ async function callClaude(system, messages, max = 500) {
 function systemPrompt(c) {
   const faq = getFaq(c).map((f) => `- ${f.k}: ${f.a}`).join('\n');
   return [
-    'Du bist der Support-Assistent des Minecraft-Servers "xurosmp" im Discord-Ticketsystem.',
+    'Du bist der Support-Assistent des Minecraft-Servers "SquizyySMP" im Discord-Ticketsystem.',
     'Schreibe auf Deutsch, freundlich und kurz (maximal 4 Sätze), ohne Überschriften.',
     'Deine Aufgabe: Das Anliegen des Spielers aufnehmen und alle Infos sammeln, die das Team braucht (Minecraft-Name, worum es geht, was genau passiert ist, wann und wo, betroffene Spieler, Beweise wie Screenshots). Stelle pro Nachricht höchstens 1-2 gezielte Rückfragen und wiederhole nichts, was schon geklärt ist.',
     'Du darfst Fragen mit folgendem Wissen beantworten. Entscheidungen (Bans, Rückerstattungen, Items, Rechte) trifft nur das Team: Versprich nichts und erfinde nichts.',
@@ -994,7 +1003,7 @@ async function xpVoiceTick() {
 async function statusEmbed() {
   const { online, res } = await getStatus();
   const addr = `${MC_HOST}${MC_PORT === '25565' ? '' : ':' + MC_PORT}`;
-  const e = new EmbedBuilder().setTitle('⛏️ xurosmp Live-Status').setColor(online ? 0x3ecf8e : 0xed4245).setTimestamp();
+  const e = new EmbedBuilder().setTitle('⛏️ SquizyySMP Live-Status').setColor(online ? 0x3ecf8e : 0xed4245).setTimestamp();
   if (online) {
     const names = (res.players.sample ?? []).map((p) => p.name).filter(Boolean).slice(0, 20);
     e.addFields({ name: 'Status', value: '🟢 Online', inline: true }, { name: '👥 Spieler', value: `${res.players.online}/${res.players.max}`, inline: true },
@@ -1638,7 +1647,7 @@ client.on('interactionCreate', async (i) => {
           new ButtonBuilder().setCustomId('ticket_close').setLabel('Schließen').setStyle(ButtonStyle.Danger))] });
         const word = accepted ? 'angenommen' : 'abgelehnt';
         await i.channel.send(`${accepted ? '✅' : '❌'} <@${uid}>, deine Bewerbung wurde von ${i.user} **${word}**.`);
-        client.users.fetch(uid).then((u) => u.send(`Deine Bewerbung bei xurosmp wurde **${word}**.`)).catch(() => {});
+        client.users.fetch(uid).then((u) => u.send(`Deine Bewerbung bei SquizyySMP wurde **${word}**.`)).catch(() => {});
         log(i.guild, `📝 Bewerbung von <@${uid}> ${word} durch ${i.user}.`);
         return;
       }
@@ -1733,7 +1742,7 @@ client.on('interactionCreate', async (i) => {
         });
         if (aiOn(c)) {
           await ch.send({ embeds: [new EmbedBuilder().setColor(COLOR).setFooter({ text: AI_FOOTER })
-            .setDescription('Hallo! Ich bin der KI-Assistent von xurosmp. Erzähl mir kurz, worum es geht, am besten mit deinem Minecraft-Namen.')] });
+            .setDescription('Hallo! Ich bin der KI-Assistent von SquizyySMP. Erzähl mir kurz, worum es geht, am besten mit deinem Minecraft-Namen.')] });
         } else if (guidedOn(c)) {
           await startIntake(ch, c);
         }
@@ -1759,16 +1768,16 @@ client.on('interactionCreate', async (i) => {
     if (cmd === 'ping') return reply(i, `🏓 ${client.ws.ping} ms`);
 
     if (cmd === 'ip') {
-      return i.reply({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle('xurosmp IP')
+      return i.reply({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle('SquizyySMP IP')
         .setDescription(`\`${MC_HOST}${MC_PORT === '25565' ? '' : ':' + MC_PORT}\``)] });
     }
     if (cmd === 'regeln') {
-      return i.reply({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle('📜 xurosmp Regeln').setDescription(RULES)] });
+      return i.reply({ embeds: [new EmbedBuilder().setColor(COLOR).setTitle('📜 SquizyySMP Regeln').setDescription(RULES)] });
     }
     if (cmd === 'status') {
       await i.deferReply();
       const { online, res } = await getStatus();
-      const e = new EmbedBuilder().setTimestamp().setTitle('xurosmp Status');
+      const e = new EmbedBuilder().setTimestamp().setTitle('SquizyySMP Status');
       if (online) {
         e.setColor(COLOR).addFields(
           { name: 'Status', value: '🟢 Online', inline: true },
@@ -2190,7 +2199,7 @@ client.on('voiceStateUpdate', async (oldS, newS) => {
 
 // ───────────── Willkommen / Log ─────────────
 const WELCOME_DEFAULTS = {
-  enabled: true, title: 'Willkommen bei xurosmp! 🎉', color: '#57f287', channelId: '',
+  enabled: true, title: 'Willkommen bei SquizyySMP! 🎉', color: '#57f287', channelId: '',
   text: 'Hey {user}, schön dass du da bist!\n{rules}\nIP: `{ip}`',
 };
 const welcomeConfig = (c) => ({ ...WELCOME_DEFAULTS, ...(c.welcome ?? {}) });
@@ -2255,6 +2264,7 @@ client.once('clientReady', async () => {
   }
   save();
   await updatePresence(); updateStats();
+  migrateAutoMod().catch(() => {});
   setInterval(updatePresence, 60_000);
   setInterval(updateStats, 10 * 60_000);
   setInterval(() => checkGiveaways().catch(() => {}), 15_000);
