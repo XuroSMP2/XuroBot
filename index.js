@@ -16,7 +16,7 @@ try { startDashboard = require('./dashboard'); dashboardLoaded = true; } catch (
   console.error(`⚠️ Die Website konnte nicht geladen werden (${e.message}). Der Bot läuft ohne sie weiter. Fehlt "express" in der package.json?`);
 }
 
-const { DISCORD_TOKEN, CLIENT_ID, GUILD_ID, MC_HOST = 'play.xurosmp.net', MC_PORT = '25565' } = process.env;
+const { DISCORD_TOKEN, CLIENT_ID, GUILD_ID, MC_HOST = 'squizyysmp.daronlo.com', MC_PORT = '25592' } = process.env;
 const COLOR = 0x57f287;
 const EPH = MessageFlags.Ephemeral;
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
@@ -71,7 +71,7 @@ async function ensureBackupChannel(guild) {
   const c = cfg(guild.id);
   const parent = guild.channels.cache.find((x) => x.type === ChannelType.GuildCategory && x.name === '🛠・TEAM');
   return guild.channels.create({
-    name: BACKUP_NAME, type: ChannelType.GuildText, parent: parent?.id, reason: 'xurosmp Datensicherung',
+    name: BACKUP_NAME, type: ChannelType.GuildText, parent: parent?.id, reason: 'SquizyySMP Datensicherung',
     permissionOverwrites: [{ id: guild.id, deny: [P.ViewChannel] },
       ...[c.roles.admin, c.roles.owner].filter(Boolean).map((id) => ({ id, allow: [P.ViewChannel, P.ReadMessageHistory] }))],
   });
