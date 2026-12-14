@@ -2,7 +2,7 @@
 // Die Spielerdaten kommen von der Website (STATS_URL), die sie vom SMPCore-Plugin bekommt.
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits: P, MessageFlags } = require('discord.js');
 
-const STATS_URL = (process.env.STATS_URL || 'https://xuroweb.netlify.app').replace(/\/+$/, '');
+const STATS_URL = (process.env.STATS_URL || 'https://squizyysmp.netlify.app').replace(/\/+$/, '');
 const SITE = STATS_URL;
 const COLOR = 0x8b3dff;   // Lila, passend zu Season 2
 const GOLD = 0xffc94d;
